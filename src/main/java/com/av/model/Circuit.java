@@ -49,6 +49,14 @@ public abstract class Circuit {
         return duree;
     }
 
+    public double getPrix() {
+        return getPrixBase();
+    }
+
+    public String getDescription() {
+        return getNom();
+    }
+
     public double getPrixBase() {
         return prixBase;
     }
