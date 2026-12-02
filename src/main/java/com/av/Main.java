@@ -1,57 +1,82 @@
 package com.av;
 
 import com.av.model.*;
-
-import java.time.LocalDate;
+import com.av.repository.*;
+import com.av.service.*;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        // Création des circuits
+        // 1. Création des repositories
+        CircuitRepository circuitRepository =
+                new InMemoryCircuitRepository();
+
+        ClientRepository clientRepository =
+                new InMemoryClientRepository();
+
+        // 2. Création des services
+        CircuitService circuitService =
+                new CircuitService(circuitRepository);
+
+        ClientService clientService =
+                new ClientService(clientRepository);
+
+        // 3. Création des circuits
         Circuit circuit1 = new CircuitCulturel(
-                1,
-                "Découverte de Djerba",
-                "Djerba",
-                5,
-                800.0
+                1, "Découverte de Djerba",
+                "Djerba", 5, 800.0
         );
 
         Circuit circuit2 = new CircuitAventure(
-                2,
-                "Aventure au Sahara",
-                "Douz",
-                3,
-                600.0
+                2, "Aventure au Sahara",
+                "Douz", 3, 600.0
         );
 
-        // Création du client
-        Client client = new Client(
-                1,
-                "Ahmed Ben Ali",
+        // 4. Ajout des circuits
+        circuitService.ajouterCircuit(circuit1);
+        circuitService.ajouterCircuit(circuit2);
+
+        // 5. Création des clients
+        Client client1 = new Client(
+                1, "Ahmed Ben Ali",
                 "ahmed@gmail.com"
         );
 
-        // Création de la réservation
-        Reservation reservation = new Reservation(
-                1,
-                client,
-                circuit1,
-                2,
-                LocalDate.now()
+        Client client2 = new Client(
+                2, "Mohamed Ali",
+                "mohamed@gmail.com"
         );
 
-        // Affichage
-        System.out.println("===== CIRCUITS =====");
+        // 6. Ajout des clients
+        clientService.ajouterClient(client1);
+        clientService.ajouterClient(client2);
 
-        System.out.println(circuit1);
-        System.out.println("-------------------");
-        System.out.println(circuit2);
+        // 7. Affichage des circuits
+        System.out.println("\n===== LISTE DES CIRCUITS =====");
 
-        System.out.println("\n===== CLIENT =====");
-        System.out.println(client);
+        for (Circuit circuit : circuitService.afficherCircuits()) {
+            System.out.println("----------------------");
+            System.out.println(circuit);
+        }
 
-        System.out.println("\n===== RESERVATION =====");
-        System.out.println(reservation);
+        // 8. Affichage des clients
+        System.out.println("\n===== LISTE DES CLIENTS =====");
+
+        for (Client client : clientService.afficherClients()) {
+            System.out.println("----------------------");
+            System.out.println(client);
+        }
+
+        // 9. Recherche d'un circuit
+        System.out.println("\n===== RECHERCHE CIRCUIT =====");
+
+        Circuit resultat = circuitService.rechercherCircuit(1);
+
+        if (resultat != null) {
+            System.out.println(resultat);
+        } else {
+            System.out.println("Circuit introuvable.");
+        }
     }
 }
