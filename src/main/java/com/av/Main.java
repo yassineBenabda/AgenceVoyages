@@ -16,12 +16,22 @@ public class Main {
         ClientRepository clientRepository =
                 new InMemoryClientRepository();
 
+        ReservationRepository reservationRepository =
+                new InMemoryReservationRepository();
+
         // 2. Services
         CircuitService circuitService =
                 new CircuitService(circuitRepository);
 
         ClientService clientService =
                 new ClientService(clientRepository);
+
+        ReservationService reservationService =
+                new ReservationService(
+                        reservationRepository,
+                        clientRepository,
+                        circuitRepository
+                );
 
         // 3. Factories
         CircuitCreator culturelFactory =
@@ -30,7 +40,7 @@ public class Main {
         CircuitCreator aventureFactory =
                 new CircuitAventureCreator();
 
-        // 4. Create circuits using Factory Method
+        // 4. Create circuits
         Circuit circuit1 = culturelFactory.creerCircuit(
                 1, "Découverte de Djerba",
                 "Djerba", 5, 800.0
@@ -41,37 +51,44 @@ public class Main {
                 "Douz", 3, 600.0
         );
 
-        // 5. Add circuits
+        // 5. Save circuits
         circuitService.ajouterCircuit(circuit1);
         circuitService.ajouterCircuit(circuit2);
 
         // 6. Create clients
         Client client1 = new Client(
-                1, "Ahmed Ben Ali", "ahmed@gmail.com"
+                1, "Ahmed Ben Ali",
+                "ahmed@gmail.com"
         );
 
         Client client2 = new Client(
-                2, "Mohamed Ali", "mohamed@gmail.com"
+                2, "Mohamed Ali",
+                "mohamed@gmail.com"
         );
 
-        // 7. Add clients
+        // 7. Save clients
         clientService.ajouterClient(client1);
         clientService.ajouterClient(client2);
 
-        // 8. Display circuits
-        System.out.println("\n===== LISTE DES CIRCUITS =====");
+        // 8. Make reservations
+        System.out.println("\n===== RESERVATIONS =====");
 
-        for (Circuit circuit : circuitService.afficherCircuits()) {
+        reservationService.effectuerReservation(
+                1, 1, 1, 2
+        );
+
+        reservationService.effectuerReservation(
+                2, 2, 2, 3
+        );
+
+        // 9. Display reservations
+        System.out.println("\n===== LISTE DES RESERVATIONS =====");
+
+        for (Reservation reservation :
+                reservationService.afficherReservations()) {
+
             System.out.println("----------------------");
-            System.out.println(circuit);
-        }
-
-        // 9. Display clients
-        System.out.println("\n===== LISTE DES CLIENTS =====");
-
-        for (Client client : clientService.afficherClients()) {
-            System.out.println("----------------------");
-            System.out.println(client);
+            System.out.println(reservation);
         }
     }
 }
