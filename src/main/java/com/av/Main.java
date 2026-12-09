@@ -1,5 +1,8 @@
 package com.av;
-
+import com.av.service.TarificationService;
+import com.av.strategy.HauteSaisonStrategy;
+import com.av.strategy.BasseSaisonStrategy;
+import com.av.strategy.SaisonNormaleStrategy;
 import com.av.decorator.ExcursionDecorator;
 import com.av.decorator.GuideDecorator;
 import com.av.decorator.RepasDecorator;
@@ -179,5 +182,23 @@ public class Main {
         // ==========================================
 
         System.out.println("\n===== FIN DU PROGRAMME =====");
+        double prixBase = 800.0;
+
+        TarificationService tarification =
+                new TarificationService(new HauteSaisonStrategy());
+
+        System.out.println("Haute saison : "
+                + tarification.calculerPrix(prixBase) + " DT");
+
+        tarification.setStrategie(new BasseSaisonStrategy());
+
+        System.out.println("Basse saison : "
+                + tarification.calculerPrix(prixBase) + " DT");
+
+        tarification.setStrategie(new SaisonNormaleStrategy());
+
+        System.out.println("Saison normale : "
+                + tarification.calculerPrix(prixBase) + " DT");
     }
 }
+ 
