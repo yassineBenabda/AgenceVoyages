@@ -1,6 +1,7 @@
 
 package com.av.service;
 
+import com.av.model.Facture;
 import com.av.model.Reservation;
 import com.av.model.Circuit;
 
