@@ -1,34 +1,32 @@
 package com.av;
 
-import com.av.decorator.ExcursionDecorator;
-import com.av.decorator.GuideDecorator;
-import com.av.decorator.RepasDecorator;
-import com.av.factory.CircuitAventureCreator;
-import com.av.factory.CircuitCreator;
-import com.av.factory.CircuitCulturelCreator;
 import com.av.model.Circuit;
 import com.av.model.Client;
-import com.av.model.Facture;
-import com.av.model.Reservation;
+
+import com.av.factory.CircuitCreator;
+import com.av.factory.CircuitCulturelCreator;
+import com.av.factory.CircuitAventureCreator;
+
 import com.av.repository.InMemoryCircuitRepository;
 import com.av.repository.InMemoryClientRepository;
 import com.av.repository.InMemoryReservationRepository;
+
 import com.av.service.CircuitService;
 import com.av.service.ClientService;
-import com.av.service.FacturationService;
 import com.av.service.ReservationService;
-import com.av.service.TarificationService;
-import com.av.strategy.BasseSaisonStrategy;
-import com.av.strategy.HauteSaisonStrategy;
-import com.av.strategy.SaisonNormaleStrategy;
+
+import com.av.console.ClientConsole;
+import com.av.console.AdminConsole;
+
+import java.util.Scanner;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        // ==========================================
-        // 1. INITIALISATION DES REPOSITORIES
-        // ==========================================
+        Scanner scanner = new Scanner(System.in);
+
+        // 1. Création des repositories
         InMemoryCircuitRepository circuitRepository =
                 new InMemoryCircuitRepository();
 
@@ -38,9 +36,7 @@ public class Main {
         InMemoryReservationRepository reservationRepository =
                 new InMemoryReservationRepository();
 
-        // ==========================================
-        // 2. INITIALISATION DES SERVICES
-        // ==========================================
+        // 2. Création des services
         CircuitService circuitService =
                 new CircuitService(circuitRepository);
 
@@ -54,117 +50,87 @@ public class Main {
                         circuitRepository
                 );
 
-        // ==========================================
-        // 3. CREATION DES CIRCUITS (FACTORY METHOD)
-        // ==========================================
-        CircuitCreator culturelFactory = new CircuitCulturelCreator();
-        CircuitCreator aventureFactory = new CircuitAventureCreator();
+        // 3. Création des circuits
+        CircuitCreator culturelCreator =
+                new CircuitCulturelCreator();
 
-        Circuit circuit1 = culturelFactory.creerCircuit(
-                1, "Découverte de Djerba", "Djerba", 5, 800.0);
+        CircuitCreator aventureCreator =
+                new CircuitAventureCreator();
 
-        Circuit circuit2 = aventureFactory.creerCircuit(
-                2, "Aventure au Sahara", "Sahara", 3, 600.0);
+        Circuit circuit1 = culturelCreator.creerCircuit(
+                1, "Découverte de Djerba", "Djerba", 5, 800.0
+        );
 
-        // ==========================================
-        // 4. AJOUT DES CIRCUITS
-        // ==========================================
+        Circuit circuit2 = aventureCreator.creerCircuit(
+                2, "Aventure au Sahara", "Sahara", 3, 600.0
+        );
+
         circuitService.ajouterCircuit(circuit1);
         circuitService.ajouterCircuit(circuit2);
 
-        // ==========================================
-        // 5. AJOUT DES CLIENTS
-        // ==========================================
-        clientService.ajouterClient(
-                new Client(1, "Ahmed Ben Ali", "ahmed@gmail.com"));
+        // 4. Création de quelques clients
+        Client client1 = new Client(
+                1, "Ahmed Ben Ali", "ahmed@gmail.com"
+        );
 
-        clientService.ajouterClient(
-                new Client(2, "Sami Trabelsi", "sami@gmail.com"));
+        Client client2 = new Client(
+                2, "Sami Trabelsi", "sami@gmail.com"
+        );
 
-        // ==========================================
-        // 6. EFFECTUER LES RESERVATIONS
-        // ==========================================
-        reservationService.effectuerReservation(1, 1, 1, 2);
-        reservationService.effectuerReservation(2, 2, 2, 1);
+        clientService.ajouterClient(client1);
+        clientService.ajouterClient(client2);
 
-        // ==========================================
-        // 7. AFFICHER LES CIRCUITS
-        // ==========================================
-        System.out.println("\n===== LISTE DES CIRCUITS =====");
-        circuitService.afficherCircuits();
+        // 5. Création des consoles
+        ClientConsole clientConsole = new ClientConsole(
+                circuitService,
+                reservationService,
+                scanner
+        );
 
-        // ==========================================
-        // 8. AFFICHER LES CLIENTS
-        // ==========================================
-        System.out.println("\n===== LISTE DES CLIENTS =====");
-        clientService.afficherClients();
+        AdminConsole adminConsole = new AdminConsole(
+                circuitService,
+                clientService,
+                reservationService,
+                scanner
+        );
 
-        // ==========================================
-        // 9. AFFICHER LES RESERVATIONS
-        // ==========================================
-        System.out.println("\n===== LISTE DES RESERVATIONS =====");
-        reservationService.afficherReservations();
+        // 6. Menu principal
+        int choix;
 
-        // ==========================================
-        // 10. DECORATOR : AJOUTER DES OPTIONS
-        // ==========================================
-        System.out.println("\n===== OPTIONS DU CIRCUIT =====");
+        do {
+            System.out.println("\n========== AGENCE DE VOYAGES ==========");
+            System.out.println("1. Espace Client");
+            System.out.println("2. Espace Administrateur");
+            System.out.println("0. Quitter");
+            System.out.print("Votre choix : ");
 
-        Circuit circuitAvecOptions = new GuideDecorator(circuit1);
-        circuitAvecOptions = new RepasDecorator(circuitAvecOptions);
-        circuitAvecOptions = new ExcursionDecorator(circuitAvecOptions);
+            try {
+                choix = Integer.parseInt(scanner.nextLine());
 
-        System.out.println("Circuit : " + circuitAvecOptions.getDescription());
-        System.out.println("Prix de base : " + circuitAvecOptions.getPrixBase() + " DT");
-        System.out.println("Prix avec options : " + circuitAvecOptions.getPrix() + " DT");
+                switch (choix) {
+                    case 1:
+                        clientConsole.afficherMenu();
+                        break;
 
-        // ==========================================
-        // 11. STRATEGY : TARIFICATION SAISONNIERE
-        // ==========================================
-        System.out.println("\n===== TARIFICATION =====");
+                    case 2:
+                        adminConsole.afficherMenu();
+                        break;
 
-        double prixBase = circuit1.getPrixBase();
+                    case 0:
+                        System.out.println("Au revoir !");
+                        break;
 
-        TarificationService tarificationService =
-                new TarificationService(new HauteSaisonStrategy());
+                    default:
+                        System.out.println("Choix invalide !");
+                }
 
-        System.out.println("Haute saison : "
-                + tarificationService.calculerPrix(prixBase) + " DT");
+            } catch (NumberFormatException e) {
+                choix = -1;
+                System.out.println("Veuillez saisir un nombre valide.");
+            }
 
-        tarificationService.setStrategie(new BasseSaisonStrategy());
-        System.out.println("Basse saison : "
-                + tarificationService.calculerPrix(prixBase) + " DT");
+        } while (choix != 0);
 
-        tarificationService.setStrategie(new SaisonNormaleStrategy());
-        System.out.println("Saison normale : "
-                + tarificationService.calculerPrix(prixBase) + " DT");
-
-        // ==========================================
-        // 12. FACTURATION
-        // ==========================================
-        System.out.println("\n===== FACTURE =====");
-
-        // La facture est calculée en haute saison
-        tarificationService.setStrategie(new HauteSaisonStrategy());
-
-        FacturationService facturationService =
-                new FacturationService(tarificationService);
-
-        Reservation reservation =
-                reservationService.rechercherReservation(1);
-
-        Circuit circuitFacture = new GuideDecorator(reservation.getCircuit());
-        circuitFacture = new RepasDecorator(circuitFacture);
-        circuitFacture = new ExcursionDecorator(circuitFacture);
-
-        Facture facture = facturationService.genererFacture(
-                1, reservation, circuitFacture);
-
-        facturationService.afficherFacture(facture);
-
-        // ==========================================
-        // FIN
-        // ==========================================
-        System.out.println("\n===== FIN DU PROGRAMME =====");
+        scanner.close();
     }
 }
